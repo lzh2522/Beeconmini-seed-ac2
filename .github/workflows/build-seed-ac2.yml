@@ -359,7 +359,7 @@ jobs:
         sed -i 's/192.168.1.1/192.168.100.1/g' \
           package/base-files/files/bin/config_generate
 
-        grep "192.168.88.1" package/base-files/files/bin/config_generate \
+        grep "192.168.100.1" package/base-files/files/bin/config_generate \
           && echo "✓ LAN IP → 192.168.100.1"
 
     # ================================================================
@@ -552,5 +552,5 @@ jobs:
           - **设备**: BeeconMini SEED AC2 (MT7981B, 无 Wi-Fi, 9口 2.5G PoE)
           - **TurboACC**: Flow Offload + Fullcone NAT + BBR
           - **SFE**: ${{ github.event.inputs.enable_sfe || 'true' }}
-          - **默认 IP**: 192.168.88.1 | 用户名: root | 密码: 无
+          - **默认 IP**: 192.168.100.1 | 用户名: root | 密码:667866
         files: firmware/*
