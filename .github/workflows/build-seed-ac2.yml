@@ -499,23 +499,40 @@ jobs:
     # ================================================================
     # Step 12: 整理固件
     # ================================================================
-    - name: 整理固件文件
+      -name: 整理固件文件
       if: success()
       working-directory: ${{ env.WORKSPACE }}/openwrt
       run: |
+        set -e
         mkdir -p $GITHUB_WORKSPACE/firmware
 
-        cp -f bin/targets/mediatek/filogic/*seed-ac2* \
-              $GITHUB_WORKSPACE/firmware/ 2>/dev/null || true
+        echo "=== bin/targets/mediatek/filogic/ 实际内容 ==="
+        ls -lh bin/targets/mediatek/filogic/ 2>/dev/null || echo "(目录不存在)"
+        echo ""
 
-        cp -f bin/targets/mediatek/filogic/sha256sums \
-              $GITHUB_WORKSPACE/firmware/ 2>/dev/null || true
+        # 先按设备名匹配，匹配不到就退而求其次抓所有 .bin
+        if ! cp -v bin/targets/mediatek/filogic/*seed-ac2*.bin \
+            $GITHUB_WORKSPACE/firmware/ 2>/dev/null; then
+          echo ">>> *seed-ac2*.bin 未匹配，改用 *.bin"
+          cp -v bin/targets/mediatek/filogic/*.bin \
+            $GITHUB_WORKSPACE/firmware/
+        fi
 
-        cp -f bin/targets/mediatek/filogic/config.buildinfo \
-              $GITHUB_WORKSPACE/firmware/ 2>/dev/null || true
+        # 校验文件（可有可无，不阻断）
+        cp -v bin/targets/mediatek/filogic/sha256sums \
+          $GITHUB_WORKSPACE/firmware/ 2>/dev/null || true
+        cp -v bin/targets/mediatek/filogic/config.buildinfo \
+          $GITHUB_WORKSPACE/firmware/ 2>/dev/null || true
 
+        echo ""
         echo "=== 编译产物 ==="
         ls -lh $GITHUB_WORKSPACE/firmware/
+
+        # 兜底：为空就明确失败，不再假装成功
+        [ "$(ls -A $GITHUB_WORKSPACE/firmware/)" ] || {
+          echo "ERROR: firmware 目录为空，固件拷贝失败"
+          exit 1
+        }
 
     # ================================================================
     # Step 13: 上传 Artifacts
