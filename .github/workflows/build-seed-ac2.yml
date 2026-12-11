@@ -5,7 +5,8 @@
 #
 # 本 workflow 吸取了大量实际编译调试经验（详见 README.md）
 #=====================================================================
-
+permissions:
+  contents: write
 name: Build BeeconMini SEED AC2
 on:
   workflow_dispatch:
@@ -553,4 +554,4 @@ jobs:
           - **TurboACC**: Flow Offload + Fullcone NAT + BBR
           - **SFE**: ${{ github.event.inputs.enable_sfe || 'true' }}
           - **默认 IP**: 192.168.100.1 | 用户名: root | 密码:667866
-        files: firmware/*
+        files: ${{ github.workspace }}/firmware/*
